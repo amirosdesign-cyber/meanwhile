@@ -1,0 +1,174 @@
+@font-face { font-family: 'Instrument Serif'; src: url('../fonts/instrument-serif-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Instrument Serif'; src: url('../fonts/instrument-serif-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Instrument Sans'; src: url('../fonts/instrument-sans-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Instrument Sans'; src: url('../fonts/instrument-sans-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+
+:root { --ink: 22,26,54; --accent: rgb(60,170,160); --pad: clamp(22px, 3.4vw, 56px); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #b9d8d4; }
+body { color: rgb(var(--ink)); font-family: 'Instrument Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+#stage { position: fixed; inset: 0; }
+#stage canvas { display: block; }
+#ui { position: fixed; inset: 0; pointer-events: none; }
+
+/* ---- title ---- */
+.brand { position: absolute; left: var(--pad); top: var(--pad); }
+.brand h1 { margin: 0; font: 400 clamp(46px, 5.6vw, 96px)/0.86 'Instrument Serif', serif; letter-spacing: -0.025em; }
+.brand p { margin: clamp(10px, 1.1vw, 18px) 0 0 0.15em; font: italic 400 clamp(17px, 1.5vw, 24px)/1.2 'Instrument Serif', serif; opacity: .82; }
+
+/* ---- ring ---- */
+#ring { position: absolute; inset: 0; overflow: visible; }
+#ring .hairline { stroke: rgba(var(--ink), .42); stroke-width: .75; }
+#ring .ticks line { stroke: rgba(var(--ink), .38); stroke-width: .75; stroke-linecap: round; }
+#ring .ticks line.minor { stroke: rgba(var(--ink), .22); }
+#ring .ticks line.major { stroke: rgba(var(--ink), .7); }
+#ring .labels text { font: 500 11px 'Instrument Sans', sans-serif; letter-spacing: .14em; fill: rgba(var(--ink), .78); }
+#ring .hit { cursor: grab; touch-action: none; }
+#ring.scrubbing .hit { cursor: grabbing; }
+#ring .arc { fill: none; stroke: rgb(var(--ink)); stroke-width: 2.6; stroke-linecap: round; }
+#ring .gnomon { stroke: rgba(var(--ink), .55); stroke-width: 1; }
+#ring .dot { fill: rgb(var(--ink)); transition: r .25s ease; }
+#ring .halo { fill: none; stroke: rgba(var(--ink), .75); stroke-width: 1; transition: r .25s ease, opacity .3s ease; }
+#ring.hover .halo { r: 16; }
+#ring.scrubbing .halo { r: 18; }
+#ring.scrubbing .dot { r: 7; }
+
+/* ---- time read-out ---- */
+.readout { position: absolute; left: var(--pad); bottom: var(--pad); }
+.label { font: 500 11px/1 'Instrument Sans', sans-serif; letter-spacing: .18em; text-transform: uppercase; opacity: .75; }
+#hm { display: flex; align-items: baseline; font: 400 clamp(74px, 9.4vw, 156px)/0.9 'Instrument Serif', serif; letter-spacing: -.02em; margin: clamp(10px, 1.2vw, 18px) 0 0 -0.04em; }
+#hm .d { display: inline-block; width: .5em; text-align: center; }
+#hm .c { display: inline-block; width: .26em; text-align: center; transform: translateY(-.06em); opacity: .7; }
+#hm::after { content: 'UTC'; font: 500 12px/1 'Instrument Sans', sans-serif; letter-spacing: .2em; margin-left: .9em; opacity: .75; align-self: flex-end; transform: translateY(-1.2em); }
+.sub { display: flex; align-items: center; gap: 22px; margin-top: clamp(12px, 1.2vw, 18px); font: italic 400 clamp(16px, 1.3vw, 20px)/1 'Instrument Serif', serif; }
+.sub .sep { width: 28px; height: 1px; background: rgba(var(--ink), .45); }
+
+button { all: unset; cursor: pointer; pointer-events: auto; font: 500 11px/1 'Instrument Sans', sans-serif; letter-spacing: .18em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 10px; padding: 8px 0; position: relative; }
+button::after { content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .35s ease; opacity: .7; }
+button:hover::after, button:focus-visible::after { transform: scaleX(1); }
+/* Play / Pause — a quiet icon and word beside the time, with a generous invisible hit area. */
+.playctl { position: relative; display: inline-flex; align-items: center; gap: 9px; padding: 0; color: rgb(var(--ink)); }
+.playctl::before { content: ''; position: absolute; inset: -16px -18px; }
+.playctl::after { display: none; }
+.playctl svg { width: 11px; height: 11px; fill: currentColor; }
+.playctl .i-pause { display: none; } .playctl.is-playing .i-pause { display: block; } .playctl.is-playing .i-play { display: none; }
+.playctl .pl { font: 500 10.5px/1 'Instrument Sans', sans-serif; letter-spacing: .18em; text-transform: uppercase; opacity: .85; transition: opacity .3s; }
+.playctl:hover .pl, .playctl:focus-visible .pl { opacity: 1; }
+.speed { font: italic 400 14px/1 'Instrument Serif', serif; opacity: .6; white-space: nowrap; }
+.playline { margin: clamp(8px, 1.2vh, 14px) 0 0 .1em; display: flex; align-items: center; gap: 18px; }
+
+/* ---- actual time + guidance ---- */
+.aside { position: absolute; right: var(--pad); bottom: var(--pad); text-align: right; }
+.aside .row { display: flex; gap: 18px; justify-content: flex-end; align-items: center; }
+.aside .now { font: italic 400 clamp(16px, 1.3vw, 20px)/1 'Instrument Serif', serif; }
+.hint { margin-top: 14px; font: 400 11px/1.7 'Instrument Sans', sans-serif; letter-spacing: .06em; opacity: .62; transition: opacity 1.2s ease; }
+body.touched .hint { opacity: .34; }
+
+@media (max-width: 720px) { .aside .hint { display: none; } #ring .labels text { font-size: 10px; } }
+
+/* =====================================================================
+   GLOBAL ⇄ LOCAL
+===================================================================== */
+#markers { position: absolute; inset: 0; }
+.marker { all: unset; position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; cursor: pointer; pointer-events: auto; will-change: transform; }
+.marker i { position: absolute; left: 50%; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); }
+.marker .dot { width: 5px; height: 5px; background: rgb(var(--ink)); box-shadow: 0 0 0 1.5px rgba(var(--ink-inv), .55); }
+.marker .ring { width: 15px; height: 15px; border: 1px solid rgba(var(--ink), .9); box-shadow: 0 0 0 1px rgba(var(--ink-inv), .28); transition: width .35s ease, height .35s ease; }
+.marker .pulse { width: 15px; height: 15px; border: 1px solid rgba(var(--ink), .55); animation: pulse 3.4s ease-out infinite; }
+.marker:hover .ring, .marker:focus-visible .ring { width: 22px; height: 22px; }
+/* hover: a quicker, slightly clearer pulse, with a second ring following the first */
+.marker:hover .pulse, .marker:focus-visible .pulse { animation: pulse 1.7s ease-out infinite; border-color: rgba(var(--ink), .8); }
+.marker::after { content: ''; position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; border-radius: 50%; border: 1px solid rgba(var(--ink), .5); opacity: 0; pointer-events: none; }
+.marker:hover::after, .marker:focus-visible::after { animation: pulse 1.7s ease-out .85s infinite; }
+@keyframes pulse { 0% { transform: translate(-50%, -50%) scale(.8); opacity: .7; } 100% { transform: translate(-50%, -50%) scale(2.3); opacity: 0; } }
+#tip { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .3s ease; white-space: nowrap; color: rgb(var(--ink)); text-shadow: 0 0 14px rgba(var(--ink-inv), .5); padding-left: 2px; }
+#tip.on { opacity: 1; }
+#tip .n { display: block; font: 400 clamp(22px, 2vw, 30px)/1 'Instrument Serif', serif; letter-spacing: -.01em; }
+#tip .t { display: block; margin-top: 6px; font: 500 12px/1 'Instrument Sans', sans-serif; letter-spacing: .14em; }
+#tip .t em { font: italic 400 15px 'Instrument Serif', serif; letter-spacing: 0; opacity: .85; margin-left: 6px; }
+
+/* ---- one continuous space: the globe re-composes, a photograph opens beside it ---- */
+.brand { transform-origin: left top; transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+.readout, .aside { transition: opacity .8s ease; }
+body.city-mode .brand { transform: scale(.56); }
+body.city-mode .readout, body.city-mode .aside { opacity: 0; pointer-events: none !important; }
+body.city-mode .readout *, body.city-mode .aside * { pointer-events: none !important; }
+.marker.sel .ring { width: 24px; height: 24px; background: rgba(var(--ink), .1); }
+.marker.sel .pulse { animation-duration: 2.4s; }
+#ring .photo .pd { fill: rgba(var(--ink-inv), .0); stroke: rgb(var(--ink)); stroke-width: 1.1; transition: r .3s ease, fill .3s ease; }
+#ring .photo:hover .pd { r: 5.6; fill: rgba(var(--ink), .35); }
+#ring .photo.on .pd { r: 4.6; fill: rgb(var(--ink)); }
+
+#link { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+#link path { fill: none; stroke: rgba(var(--ink), .6); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+#link circle { fill: rgb(var(--ink)); opacity: 0; }
+
+#city { position: absolute; left: 55.5vw; width: 39vw; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; visibility: hidden; pointer-events: none; }
+#city.left { left: 5.5vw; padding-top: 5vh; }
+#city .head { position: relative; margin-bottom: clamp(14px, 2.2vh, 24px); }
+#back { position: absolute; right: 0; top: -2px; width: 38px; height: 38px; padding: 0; justify-content: center; border: 1px solid rgba(var(--ink), .5); border-radius: 50%; opacity: .78; transition: opacity .3s, background .3s, transform .5s cubic-bezier(.2,.7,.2,1); }
+#back::after { display: none; }
+#back svg { width: 14px; height: 14px; fill: none; stroke: rgb(var(--ink)); stroke-width: 1.2; stroke-linecap: round; }
+#back:hover, #back:focus-visible { opacity: 1; background: rgba(var(--ink), .1); transform: rotate(90deg); }
+.kicker { margin: 0 0 8px .25em; font: 500 11px/1 'Instrument Sans', sans-serif; letter-spacing: .24em; text-transform: uppercase; opacity: .78; }
+#city h2 { margin: 0; font: 400 clamp(44px, 5vw, 84px)/.9 'Instrument Serif', serif; letter-spacing: -.03em; }
+.simline { margin: clamp(10px, 1.6vh, 16px) 0 0 .1em; display: flex; align-items: baseline; gap: 18px; }
+.simline .num { font: 400 clamp(30px, 2.8vw, 46px)/1 'Instrument Serif', serif; font-variant-numeric: tabular-nums; }
+.simline .meta { display: flex; flex-direction: column; gap: 6px; }
+.simline .meta i { font: italic 400 clamp(15px, 1.15vw, 18px)/1 'Instrument Serif', serif; opacity: .9; }
+.simline .meta b { font: 500 11px/1 'Instrument Sans', sans-serif; letter-spacing: .16em; opacity: .72; }
+
+#frame { margin: 0; position: relative; width: 100%; height: min(26.7vw, 44vh); overflow: hidden; border-radius: 3px; opacity: 0; will-change: transform, opacity; background: rgba(var(--ink), .08);
+  box-shadow: 0 34px 70px -34px rgba(8,10,22,.55), 0 0 0 1px rgba(var(--ink), .10); pointer-events: auto; }
+#frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .55s ease; transform-origin: 55% 55%; }
+#frame img.on { opacity: 1; }
+#frame.cut img { transition: none; }
+#frame img.kb { animation: kb 36s ease-in-out infinite alternate; }
+@keyframes kb { from { transform: scale(1.02); } to { transform: scale(1.10) translate(-1%, -.6%); } }
+
+#c-credit { margin: clamp(10px, 1.5vh, 16px) 0 0; display: flex; flex-direction: column; gap: 6px; min-height: 96px; }
+#c-credit .place { font: 500 10.5px/1.3 'Instrument Sans', sans-serif; letter-spacing: .18em; text-transform: uppercase; opacity: .72; }
+#c-credit .cap { font: 400 clamp(19px, 1.6vw, 25px)/1.15 'Instrument Serif', serif; letter-spacing: -.005em; max-width: 38ch; }
+#c-credit .shot { font: italic 400 clamp(15px, 1.15vw, 18px)/1.1 'Instrument Serif', serif; opacity: .85; }
+#c-credit .rel { font: 400 12px/1.3 'Instrument Sans', sans-serif; letter-spacing: .02em; opacity: .6; }
+#c-credit a { align-self: flex-start; color: inherit; text-decoration: none; font: 400 11.5px/1.4 'Instrument Sans', sans-serif; letter-spacing: .04em; opacity: .75; border-bottom: 1px solid rgba(var(--ink), .35); pointer-events: auto; transition: opacity .3s; } #c-credit a:hover { opacity: 1; }
+
+.ctrl { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: clamp(8px, 1.4vh, 16px); }
+#modes { display: flex; gap: clamp(14px, 1.6vw, 24px); } #modes button { opacity: .6; transition: opacity .3s; white-space: nowrap; } #modes button:hover, #modes button.on { opacity: 1; }
+/* Take me elsewhere — travel through space. Editorial type, not a dashboard button. */
+#elsewhere { align-self: flex-start; --dir: 1; margin-bottom: clamp(22px, 4.2vh, 44px); text-transform: none; letter-spacing: -.01em; gap: 18px; padding: 8px 0 11px; color: rgb(var(--ink)); font: italic 400 clamp(25px, 2.35vw, 38px)/1 'Instrument Serif', serif; white-space: nowrap; opacity: .9; }
+#elsewhere:hover, #elsewhere:focus-visible { opacity: 1; }
+#elsewhere::after { transform: scaleX(1); opacity: .38; bottom: 3px; transition: opacity .4s ease; }
+#elsewhere svg { width: 30px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; transform: scaleX(var(--dir)); transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+#city.ready #elsewhere svg { animation: invite 4s cubic-bezier(.45,0,.25,1) infinite; }
+@keyframes invite { 0% { translate: 0 0; } 22% { translate: calc(var(--dir) * 6px) 0; } 44%, 100% { translate: 0 0; } }
+#elsewhere:hover::after, #elsewhere:focus-visible::after { opacity: 1; }
+#elsewhere:hover svg, #elsewhere:focus-visible svg { transform: scaleX(var(--dir)) translateX(8px); animation: none; }
+#modes { display: flex; gap: clamp(16px, 1.8vw, 28px); } #modes button.on::after { transform: scaleX(1); }
+
+/* reveal choreography (after the globe has moved) */
+#city #elsewhere, #city .head, #city #c-credit, #city .ctrl { opacity: 0; transform: translateY(10px); transition: opacity .35s ease, transform .5s ease; }
+#city.ready .head, #city.ready #elsewhere { opacity: 1; transform: none; transition-delay: .45s; }
+#city.ready #elsewhere, #city.ready .head, #city.ready #c-credit, #city.ready .ctrl { transition: opacity .9s ease, transform 1.1s cubic-bezier(.2,.7,.2,1); }
+#city.ready #c-credit { opacity: 1; transform: none; transition-delay: .8s; }
+#city.ready .ctrl { opacity: 1; transform: none; transition-delay: .95s; }
+
+#city:not(.ready) #elsewhere, #city:not(.ready) .head button, #city:not(.ready) .ctrl button { pointer-events: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+  #frame img { transition-duration: .3s !important; }
+  .brand { transition-duration: .3s; }
+  #city .head, #city .under, #city .ctrl { transition-duration: .3s !important; transition-delay: 0s !important; }
+}
+
+/* Short windows: a slightly shorter photograph, and a left-hand panel that clears the brand mark. */
+#city.left { padding-top: max(7vh, 112px); }   /* a left-hand panel starts below the brand mark */
+@media (max-height: 800px) { #frame { height: min(26.7vw, 28vh); } #city.left { padding-top: max(7vh, 112px); } #elsewhere { margin-bottom: 10px; padding: 4px 0 8px; } #c-credit { min-height: 0; } }
+
+/* live radio experiment: a quiet speaker and a one-line label beside the playback line */
+#radio { padding: 4px 2px; opacity: .55; transition: opacity .3s; } #radio:hover { opacity: 1; } #radio::after { display: none; }
+#radio svg { width: 16px; height: 12px; fill: currentColor; stroke: none; } #radio .w1, #radio .w2 { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; opacity: 0; transition: opacity .4s; }
+#radio.on { opacity: .95; } #radio.on .w1, #radio.on .w2 { opacity: 1; }
+#radio:not(.on) .sp { opacity: .8; }
+#radio-label { font: italic 400 14px/1 'Instrument Serif', serif; opacity: 0; transition: opacity .6s; white-space: nowrap; margin-left: -8px; } #radio-label.on { opacity: .7; }

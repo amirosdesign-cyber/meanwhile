@@ -1,0 +1,82 @@
+{
+  "note": "Experiment: one live local station per destination. Only the station name, stream URL and source URL are stored; nothing is downloaded, cached or proxied. Stations discovered through the Radio Browser directory (radio-browser.info). Public hosting only plays stations marked embedPermission: \"confirmed\" (none yet); on localhost every station plays, for the local prototype.",
+  "stations": {
+    "telaviv": {
+      "name": "Radio Tel Aviv 102FM",
+      "url": "https://102.livecdn.biz/102fm_aac",
+      "source": "https://102fm.co.il/",
+      "embedPermission": "unconfirmed"
+    },
+    "tokyo": {
+      "name": "FM Setagaya 83.4",
+      "url": "https://fmsetagaya834.out.airtime.pro/fmsetagaya834_a",
+      "source": "https://fmsetagaya.com/",
+      "embedPermission": "unconfirmed"
+    },
+    "marrakech": {
+      "name": "Marrakech Plus",
+      "url": "https://cast5.my-control-panel.com/proxy/marrakec/stream",
+      "source": "https://radiolive.ma/station/marrakech-plus",
+      "embedPermission": "unconfirmed"
+    },
+    "mumbai": {
+      "name": "Radio Mast Marathi",
+      "url": "https://stream.zeno.fm/8fqvoovoiwtuv",
+      "source": "https://radio-browser.info/",
+      "place": "Marathi",
+      "embedPermission": "unconfirmed"
+    },
+    "copenhagen": {
+      "name": "DR P4 København",
+      "url": "https://live-icy.dr.dk/A/A08H.mp3",
+      "source": "https://www.dr.dk/lyd/p4",
+      "embedPermission": "unconfirmed"
+    },
+    "newyork": {
+      "name": "WKCR 89.9 FM",
+      "url": "https://wkcr.streamguys1.com/live",
+      "source": "https://www.wkcr.org/",
+      "place": "Columbia University",
+      "embedPermission": "unconfirmed"
+    },
+    "rio": {
+      "name": "Rádio JB FM 99.9",
+      "url": "https://26573.live.streamtheworld.com/JBFMAAC.aac",
+      "source": "https://jb.fm/",
+      "embedPermission": "unconfirmed"
+    },
+    "moscow": {
+      "name": "Радио Орфей 99.2",
+      "url": "https://orfeyfm.hostingradio.ru:8034/orfeyfm128.mp3",
+      "source": "https://orpheusradio.ru/",
+      "embedPermission": "unconfirmed"
+    },
+    "sydney": {
+      "name": "FBi Radio 94.5",
+      "url": "https://streamer.fbiradio.com/stream",
+      "source": "https://fbiradio.com/",
+      "embedPermission": "unconfirmed"
+    },
+    "tehran": {
+      "name": "Radio Navahang",
+      "url": "https://navairan.com/;stream.nsv",
+      "source": "https://www.navahang.com/",
+      "place": "Persian",
+      "embedPermission": "unconfirmed"
+    },
+    "dakar": {
+      "name": "Radio Thiossane",
+      "url": "https://stream.radiothiossane.com/",
+      "source": "https://radiothiossane.net/",
+      "place": "Senegal",
+      "embedPermission": "unconfirmed"
+    },
+    "kohsamui": {
+      "name": "Radio Samui Online",
+      "url": "https://stream.mixadance.fm/radiosamui",
+      "source": "https://radiosamui.online/",
+      "place": "Samui online",
+      "embedPermission": "unconfirmed"
+    }
+  }
+}
