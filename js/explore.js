@@ -146,7 +146,7 @@ window.MW = window.MW || {};
       clock.playing = false;
       this.target = 1; this.hover = null; this.recent = [id];
       if (this.app.radio) this.app.radio.setCity(id);
-      this.endTx(); this.side = this.plainSide(Z().local(this.city.tz, clock.utc).hours); this.sx = this.side; this.pending = null;
+      this.endTx(); this.side = this.plainSide(Z().local(this.city.tz, MW.Time.wrap24(clock.target)).hours); this.sx = this.side; this.pending = null;
       this.focusCity(this.city);
       document.body.classList.add('city-mode');
       this.prepare(true);
@@ -157,9 +157,10 @@ window.MW = window.MW || {};
       const clock = this.app.clock, v = this.app.view;
       this.endTx();
       if (this.app.radio) this.app.radio.setCity(null);
-      const resume = this.tour;                          // whatever state play is in carries back to the global view
       this.target = 0; this.tour = false; this.forced = null; this.pending = null; this.open = false;
-      clock.playing = resume; if (resume) clock.live = false; clock.ease = clock.cfg.scrubEase;
+      // the world goes back to the present: the light glides to the real UTC time, then follows it
+      clock.playing = false;
+      clock.glideTo(MW.Time.nowUTCHours(), false, MW.CONFIG.explore.glideEase); clock.live = true;
       v.focus = null; v.holdIdle = false;                 // the camera stays exactly where the user left it
       document.body.classList.remove('city-mode');
       this.app.ui.setPhotos([], null);

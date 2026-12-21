@@ -38,7 +38,6 @@ function setup() {
   mw.radio = MW.RadioEmbed.wanted() ? new MW.RadioEmbed() : new MW.Radio();   // public site: the provider's embed; localhost: direct streams
   mw.togglePlay = () => mw.explorer.toggle();
   mw.pausePlayback = () => mw.explorer.pause();
-  mw.view.onManual = () => mw.pausePlayback();           // rotating the globe by hand takes over from playback
   mw.isPlaying = () => (mw.explorer.active ? mw.explorer.tour : mw.clock.playing);
   mw.lastE = -1;
   MW.Corpus.load('data/corpus.json').then(c => { mw.corpus = c; mw.explorer.init(c); mw.explorer.layout(); })
