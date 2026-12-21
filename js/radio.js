@@ -21,6 +21,7 @@ window.MW = window.MW || {};
       try { if (localStorage.getItem('mw.radio') === '0') this.enabled = false; } catch (e) {}
       // Browsers keep audio locked until the first real gesture: if a station was refused for that reason, the next click or tap tries again
       document.addEventListener('pointerdown', () => { if (this.enabled && this.state === 'blocked') this.sync(); }, true);
+      window.addEventListener('storage', e => { if (e.key === 'mw.radio') { this.enabled = e.newValue !== '0'; this.sync(); } });
       fetch('data/radio.json').then(r => r.json()).then(j => { this.stations = this.allowed(j.stations || {}); this.paint(); }).catch(() => {});
     }
     // The local prototype plays every listed station. A public deployment only plays stations whose broadcaster has

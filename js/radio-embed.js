@@ -26,6 +26,8 @@ window.MW = window.MW || {};
       try { if (localStorage.getItem('mw.radio') === '0') this.enabled = false; } catch (e) {}
       this.btn.addEventListener('click', () => { this.enabled = !this.enabled; try { localStorage.setItem('mw.radio', this.enabled ? '1' : '0'); } catch (e) {} this.render(); });
       this.box = document.getElementById('radio-embed');
+      // muting in one open tab mutes the others too
+      window.addEventListener('storage', e => { if (e.key === 'mw.radio') { this.enabled = e.newValue !== '0'; this.render(); } });
       fetch('data/radio.json').then(r => r.json()).then(j => {
         Object.keys(j.stations || {}).forEach(k => { if (j.stations[k].mytunein) this.ids[k] = j.stations[k]; });
         this.render();
@@ -43,6 +45,7 @@ window.MW = window.MW || {};
       // while the official player is showing it carries the station name and its own play / pause; otherwise say so here
       l.innerHTML = st && !this.enabled ? `<b>Live radio</b><i>${name}</i><u>muted</u>` : '';
       l.classList.toggle('on', !!st && !this.enabled);
+      l.title = name;
       const cur = box.firstChild;
       if (!st || !this.enabled) { box.textContent = ''; box.style.display = 'none'; return; }
       const t = tones(), src = `${BASE}?station=${st.mytunein}&style=${STYLE}&bg=${t.bg}&accent=${t.accent}&r=0&t=0&v=0&l=0&a=1`;      // a=1: start as soon as it loads (the click that opened the destination allows it)

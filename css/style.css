@@ -197,7 +197,7 @@ body.city-mode .readout *, body.city-mode .aside * { pointer-events: none !impor
 #radio-embed iframe { width: 256px; max-width: 100%; margin: -5px 0; }
 .ctrl { margin: 0 0 24px; flex: none; justify-content: flex-start; }
 #modes { gap: 32px; } #modes button { font-size: clamp(11px, .834vw, 13px); }
-#frame { height: auto; flex: 0 1 auto; height: 100%; min-height: 96px; max-height: calc(var(--pw) * .75); }
+#frame { flex: none; align-self: flex-start; width: 100%; height: auto; aspect-ratio: 4 / 3; }   /* exact size is set by Explorer.fitFrame */
 #c-credit { margin: 24px 0 0; gap: 8px; min-height: 0; flex: none; }
 #c-credit .place { font-size: clamp(11px, .834vw, 13px); }
 #c-credit .cap { font-size: var(--cap); max-width: none; }
@@ -236,3 +236,25 @@ body.city-mode .readout *, body.city-mode .aside * { pointer-events: none !impor
 #radio-label b { font: 500 clamp(11px, .834vw, 13px)/1 'Instrument Sans', sans-serif; letter-spacing: .18em; text-transform: uppercase; opacity: .85; }
 #radio-label i { font: italic 400 clamp(14px, 1.11vw, 17px)/1 'Instrument Serif', serif; opacity: .95; }
 #radio-label u { text-decoration: none; font: 400 clamp(11px, .834vw, 13px)/1 'Instrument Sans', sans-serif; letter-spacing: .04em; opacity: .65; }
+
+/* Space goes to the photograph first: spacing tightens as the viewport gets shorter. */
+@media (max-height: 1100px) {
+  :root { --hdr: calc(var(--m) + 3.9vw + 8px); --mb: 24px; }
+  #city .top { margin-bottom: 12px; } #city .head { margin-bottom: 12px; } .ctrl { margin-bottom: 12px; }
+  .simline { margin-top: 8px; } .playline { margin-top: 8px; }
+  #c-credit { margin-top: 12px; gap: 4px; } #c-credit a { margin-top: 2px; }
+}
+@media (max-height: 800px) {
+  :root { --hdr: calc(var(--m) + 3.9vw); --mb: 14px; }
+  #city .top { margin-bottom: 6px; } #city .head { margin-bottom: 6px; } .ctrl { margin-bottom: 8px; }
+  .kicker { margin-bottom: 2px; } .simline { margin-top: 2px; } .playline { margin-top: 4px; }
+  #c-credit { margin-top: 10px; gap: 3px; } #c-credit a { margin-top: 0; }
+}
+/* one playback row: the player / station label shrinks instead of wrapping onto a line of its own */
+.playline { flex-wrap: nowrap; min-height: 46px; column-gap: 12px; }
+.playline > button, .playline > .speed { flex: none; white-space: nowrap; }
+#radio-embed { flex: 0 1 256px; min-width: 0; }
+#radio-embed iframe { width: 100%; }
+#radio-label.on { flex: 0 1 auto; min-width: 0; }
+#radio-label b, #radio-label u { flex: none; }
+#radio-label i { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }

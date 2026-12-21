@@ -77,6 +77,9 @@ window.MW = window.MW || {};
       });
       this.front = this.el.imgA;
       this.setMode('moment');
+      const refit = () => this.fitFrame();
+      window.addEventListener('resize', () => requestAnimationFrame(refit));
+      if (document.fonts) document.fonts.ready.then(refit);
     }
 
     /* ---------- composition follows the local hour ---------- */
@@ -226,6 +229,23 @@ window.MW = window.MW || {};
       this.app.ui.setPhotos(list, rec => this.showPhoto(rec, false));
       this.dwell = this.nextDwell();
       this.updateCity(true);
+      this.fitFrame();
+    }
+    // The photograph is always 4:3 and takes all the height the rest of the panel leaves. The caption block first reserves
+    // the tallest entry of this destination, so the frame stays put while photographs change.
+    fitFrame() {
+      const root = this.el.city, f = this.el.frame, cr = this.el.credit, c = this.city;
+      if (!c) return;
+      const keep = cr.innerHTML, forced = this.forced;
+      let tallest = 0;
+      cr.style.minHeight = '0'; this.forced = null;
+      this.corpus.byCity[c.id].forEach(r => { this.credit(r, (r.captureHour + 11) % 24); tallest = Math.max(tallest, cr.offsetHeight); });
+      this.forced = forced; cr.innerHTML = keep; cr.style.minHeight = tallest + 'px';
+      const cs = getComputedStyle(root);
+      let used = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      [...root.children].forEach(ch => { if (ch === f) return; const s = getComputedStyle(ch); used += ch.offsetHeight + parseFloat(s.marginTop) + parseFloat(s.marginBottom); });
+      const h = Math.floor(Math.max(120, Math.min(root.clientWidth * 0.75, root.clientHeight - used)));
+      f.style.width = Math.floor(h * 4 / 3) + 'px'; f.style.height = h + 'px';
     }
     dateText(r) {
       return new Date(r.localCapture.date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
