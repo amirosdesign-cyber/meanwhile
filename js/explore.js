@@ -181,6 +181,7 @@ window.MW = window.MW || {};
       this.endTx();                                       // a geographic change always starts from a settled composition
       if (dest.id === this.city.id) {                     // changed mind: back to the committed city
         this.pending = null; this.focusCity(this.city); this.open = true;
+        this.tour = true; this.forced = null; this.dwell = this.nextDwell();   // entering a destination always plays
         if (this.app.radio) this.app.radio.setCity(this.city.id);
         return;
       }
@@ -316,7 +317,8 @@ window.MW = window.MW || {};
     updateCity(force) {
       const clock = this.app.clock, c = this.city, e = this.el;
       const L = Z().local(c.tz, clock.utc), minute = Z().hm(L.hours);
-      const rec = this.forced || this.corpus.pick(c.id, L.hours);
+      // chosen for the selected time (where the clock is heading), so it does not flip while the light is still gliding there
+      const rec = this.forced || this.corpus.pick(c.id, Z().local(c.tz, MW.Time.wrap24(clock.target)).hours);
       this.setMedia(rec);
       this.app.ui.setActivePhoto(rec.id);
       const key = rec.id + minute + (this.forced ? 'f' : '');
