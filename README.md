@@ -67,3 +67,6 @@ Capture times are EXIF `DateTimeOriginal`, which Commons files often carry with 
 ## Publishing (GitHub Pages)
 
 Static files only — no build step. The site is served from the repository root (`index.html`, with `.nojekyll`). All paths are relative, so it works under a project URL such as `https://<user>.github.io/meanwhile/`.
+
+### Live radio on the public site
+On GitHub Pages the radio is MyTUNEiN's own embeddable player (`js/radio-embed.js`, an `<iframe>` from their widget generator; their terms permit embedding the widget on any site, and rights in the streams remain with the stations). It keeps its own play / pause control and station name, nothing is proxied or stored, and it starts only after a visitor clicks a destination. On localhost the original direct-stream player (`js/radio.js`) is used; add `?radio=embed` to try the embed locally. Station ids are in `data/radio.json` (`mytunein`).

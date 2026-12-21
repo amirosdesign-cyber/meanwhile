@@ -34,7 +34,7 @@ function setup() {
   mw.renderer = new MW.GlobeRenderer(C.globe, C.background);
   mw.palH = start + C.view.initialLon / 15;
   mw.explorer = new MW.Explorer(mw);
-  mw.radio = new MW.Radio();
+  mw.radio = MW.RadioEmbed.wanted() ? new MW.RadioEmbed() : new MW.Radio();   // public site: the provider's embed; localhost: direct streams
   mw.togglePlay = () => mw.explorer.toggle();
   mw.pausePlayback = () => mw.explorer.pause();
   mw.view.onManual = () => mw.pausePlayback();           // rotating the globe by hand takes over from playback
