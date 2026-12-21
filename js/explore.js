@@ -45,7 +45,9 @@ window.MW = window.MW || {};
 
     get active() { return this.target === 1 && !!this.city; }
     get dest() { return this.pending ? this.pending.city : this.city; }          // the city the space is turning towards
-    get cxFrac() { return 0.5 + (MW.CONFIG.explore.compX - 0.5) * this.e * this.sx; }   // globe centre, fraction of width
+    get cxFrac() { return 0.5 + (this.compX() - 0.5) * this.e * this.sx; }
+    // globe centre while a city is open: the middle of the column the panel leaves free (panel width + a 40px gutter)
+    compX() { const W = window.innerWidth, pw = this.el.city.offsetWidth; return pw ? (W - pw - 40) / (2 * W) : MW.CONFIG.explore.compX; }   // globe centre, fraction of width
 
     init(corpus) {
       this.corpus = corpus;
@@ -115,8 +117,8 @@ window.MW = window.MW || {};
       this.cyOff = -H * 0.075 * arc; this.dip = arc;
       v.yaw = x.yaw0 + x.dyaw * e;                                              // the globe turns on its axis as it travels
       // the left-hand layout carries a little extra top padding: ease it in/out so the swap of classes is invisible
-      const half = Math.max(0.05 * H, H <= 800 ? 96 : 0) / 2;
-      this.pdx = x.from * 0.25 * W * (cs - 1);
+      const half = 0, c = this.el.city, d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - W / 2);
+      this.pdx = x.from * d * (cs - 1);
       this.pdy = H * 0.02 * arc + (x.from > 0 ? half * e : -half * e);
       this.psc = 1 + 0.035 * arc;
       this.el.city.style.transformOrigin = '50% 50%';

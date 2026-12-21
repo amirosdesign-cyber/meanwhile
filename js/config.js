@@ -60,7 +60,7 @@ MW.CONFIG = {
   explore: {
     transition: 1.7,      // seconds, globe re-composition when a city is selected / closed
     compX: 0.285,         // globe centre (fraction of width) while a city is selected
-    compScale: 0.74,      // globe + ring scale while a city is selected
+    compScale: 0.8,       // globe + ring scale while a city is selected
     faceOffset: 0.62,     // radians: how far right of the globe's centre the selected city is turned
     dwellMin: 5,          // one photograph every 5 seconds while a city is playing
     dwellMax: 5,

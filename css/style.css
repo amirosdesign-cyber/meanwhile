@@ -3,7 +3,7 @@
 @font-face { font-family: 'Instrument Sans'; src: url('../fonts/instrument-sans-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Instrument Sans'; src: url('../fonts/instrument-sans-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
 
-:root { --ink: 22,26,54; --accent: rgb(60,170,160); --pad: clamp(22px, 3.4vw, 56px); }
+:root { --ink: 22,26,54; --accent: rgb(60,170,160); --m: clamp(24px, 3.334vw, 64px); --pad: var(--m); --pw: clamp(380px, 36vw, 640px); --hdr: calc(var(--m) + 3.9vw + 32px); --mb: var(--m); --cap: clamp(18px, 1.39vw, 22px); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #b9d8d4; }
 body { color: rgb(var(--ink)); font-family: 'Instrument Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
@@ -90,7 +90,7 @@ body.touched .hint { opacity: .34; }
 /* ---- one continuous space: the globe re-composes, a photograph opens beside it ---- */
 .brand { transform-origin: left top; transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
 .readout, .aside { transition: opacity .8s ease; }
-body.city-mode .brand { transform: scale(.56); }
+body.city-mode .brand { transform: scale(.5); }
 body.city-mode .readout, body.city-mode .aside { opacity: 0; pointer-events: none !important; }
 body.city-mode .readout *, body.city-mode .aside * { pointer-events: none !important; }
 .marker.sel .ring { width: 24px; height: 24px; background: rgba(var(--ink), .1); }
@@ -172,3 +172,67 @@ body.city-mode .readout *, body.city-mode .aside * { pointer-events: none !impor
 #radio.on { opacity: .95; } #radio.on .w1, #radio.on .w2 { opacity: 1; }
 #radio:not(.on) .sp { opacity: .8; }
 #radio-label { font: italic 400 14px/1 'Instrument Serif', serif; opacity: 0; transition: opacity .6s; white-space: nowrap; margin-left: -8px; } #radio-label.on { opacity: .7; }
+
+/* ================= Final layout pass =================
+   Grid: outer margin --m (48px at 1440), a header band for the mark (--hdr), and one panel column (--pw) that is the same
+   width and distance from the edge on either side. Everything inside the panel hangs from one left edge, top-aligned under
+   the header; the photograph takes whatever height is left. Spacing steps: 8 / 16 / 24 / 32. */
+#city { top: var(--hdr); bottom: var(--mb); left: auto; right: var(--m); width: var(--pw); padding: 0; justify-content: flex-start; }
+#city.left { left: var(--m); right: auto; padding-top: 0; }
+#city .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex: none; }
+#elsewhere { margin: 0; padding: 8px 0; gap: 16px; font-size: clamp(22px, 1.8vw, 30px); }
+#back { position: static; flex: none; width: 40px; height: 40px; }
+#city .head { margin-bottom: 24px; flex: none; }
+.kicker { margin: 0 0 8px; font-size: clamp(11px, .834vw, 13px); }
+#city h2 { font-size: clamp(52px, 4.6vw, 72px); line-height: .95; overflow-wrap: anywhere; }
+.simline { margin: 16px 0 0; gap: 16px; }
+.simline .num { font-size: clamp(34px, 3vw, 48px); }
+.simline .meta { gap: 8px; }
+.simline .meta i { font-size: clamp(14px, 1.11vw, 18px); }
+.simline .meta b { font-size: clamp(11px, .834vw, 13px); }
+.playline { margin: 16px 0 0; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.playctl .pl { font-size: clamp(11px, .834vw, 13px); }
+.speed { font-size: clamp(14px, 1.11vw, 17px); }
+#radio-embed { flex: 0 1 auto; min-width: 0; line-height: 0; }
+#radio-embed iframe { width: 256px; max-width: 100%; margin: -5px 0; }
+.ctrl { margin: 0 0 24px; flex: none; justify-content: flex-start; }
+#modes { gap: 32px; } #modes button { font-size: clamp(11px, .834vw, 13px); }
+#frame { height: auto; flex: 0 1 auto; height: 100%; min-height: 96px; max-height: calc(var(--pw) * .75); }
+#c-credit { margin: 24px 0 0; gap: 8px; min-height: 0; flex: none; }
+#c-credit .place { font-size: clamp(11px, .834vw, 13px); }
+#c-credit .cap { font-size: var(--cap); max-width: none; }
+#c-credit .shot { font-size: clamp(14px, 1.11vw, 18px); }
+#c-credit .rel { font-size: clamp(11px, .834vw, 13px); }
+#c-credit a { font-size: clamp(10px, .764vw, 12px); margin-top: 8px; }
+#city .top, #city .head, #city .ctrl, #city #c-credit { opacity: 0; transform: translateY(10px); }
+#city.ready .top { opacity: 1; transform: none; transition: opacity .9s ease, transform 1.1s cubic-bezier(.2,.7,.2,1); transition-delay: .45s; }
+#city:not(.ready) .top button { pointer-events: none !important; }
+#c-credit { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 16px; }
+#c-credit .place, #c-credit .cap { flex: 0 0 100%; }
+#c-credit a { flex: none; margin: 8px 100% 0 0; }
+#c-credit .cap { max-width: none; }
+#c-credit { min-height: calc(var(--cap) * 2.3 + 82px); }   /* room for a two-line caption, so the photograph never moves */
+@media (max-height: 800px) {
+  /* short windows: type and spacing shrink together, the photograph keeps its height */
+  :root { --hdr: calc(var(--m) + 3.9vw + 12px); --mb: 24px; --cap: 19px; }
+  #city h2 { font-size: max(44px, min(clamp(52px, 4.6vw, 72px), 7vh)); }
+  .simline .num { font-size: min(clamp(34px, 3vw, 48px), 4.9vh); }
+  #city .top { margin-bottom: 12px; } #elsewhere { padding: 2px 0; font-size: clamp(20px, 3vh, 24px); } #back { width: 32px; height: 32px; }
+  #city .head { margin-bottom: 8px; } .ctrl { margin-bottom: 12px; }
+  .kicker { margin-bottom: 4px; } .simline { margin-top: 4px; } .playline { margin-top: 8px; }
+  .speed { font-size: 13px; } #modes button { padding: 4px 0; }
+  #c-credit { margin-top: 12px; gap: 4px; min-height: calc(var(--cap) * 2.3 + 52px); }
+  #c-credit a { margin-top: 4px; }
+}
+
+/* Live radio control: always visible whenever a station exists (speaker + "Live radio" + station + state). */
+#radio { opacity: .9; padding: 4px 2px; } #radio:hover { opacity: 1; }
+#radio svg { width: 20px; height: 15px; }
+#radio .x { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; }
+#radio.on .x { display: none; } #radio:not(.on) .sp { opacity: 1; }
+#radio:focus-visible { outline: 1px solid rgba(var(--ink), .6); outline-offset: 3px; }
+#radio-label { opacity: 0; margin: 0; display: none; align-items: baseline; gap: 8px; white-space: nowrap; font: inherit; transition: opacity .4s; }
+#radio-label.on { display: inline-flex; opacity: 1; }
+#radio-label b { font: 500 clamp(11px, .834vw, 13px)/1 'Instrument Sans', sans-serif; letter-spacing: .18em; text-transform: uppercase; opacity: .85; }
+#radio-label i { font: italic 400 clamp(14px, 1.11vw, 17px)/1 'Instrument Serif', serif; opacity: .95; }
+#radio-label u { text-decoration: none; font: 400 clamp(11px, .834vw, 13px)/1 'Instrument Sans', sans-serif; letter-spacing: .04em; opacity: .65; }

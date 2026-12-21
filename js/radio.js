@@ -87,9 +87,10 @@ window.MW = window.MW || {};
       b.classList.toggle('on', this.enabled && this.state !== 'failed');   // a refused (blocked) station still shows the speaker as on
       b.setAttribute('aria-pressed', this.enabled ? 'true' : 'false');
       b.setAttribute('aria-label', this.enabled ? 'Turn live radio off' : 'Turn live radio on');
-      const show = st && this.enabled && this.state !== 'failed' && this.state !== 'blocked' && this.state !== 'off';
-      l.textContent = show ? `Live radio · ${st.name}${st.place ? ' · ' + st.place : ''}` : '';
-      l.classList.toggle('on', !!show);
+      const state = !this.enabled ? 'muted' : ({ live: 'playing', loading: 'connecting', blocked: 'tap to listen', failed: 'unavailable' }[this.state] || 'connecting');
+      l.innerHTML = st ? `<b>Live radio</b><i>${st.name}${st.place ? ' · ' + st.place : ''}</i><u>${state}</u>` : '';
+      l.classList.toggle('on', !!st);
+      l.setAttribute('role', 'status');
     }
   }
   MW.Radio = Radio;
