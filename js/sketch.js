@@ -20,7 +20,8 @@ function setup() {
   const start = q.has('t') ? parseFloat(q.get('t')) : MW.Time.nowUTCHours();
   mw.clock = new MW.Time.SimClock(C.time, start);
   if (q.has('t')) mw.clock.playing = false;
-  if (q.has('play')) mw.clock.playing = q.get('play') === '1';
+  else { mw.clock.playing = false; mw.clock.live = true; }          // the real UTC moment is the point of departure; it keeps pace with the real clock
+  if (q.has('play')) { mw.clock.playing = q.get('play') === '1'; mw.clock.live = !mw.clock.playing && !q.has('t'); }
 
   mw.view = new MW.ViewController(C.view, C.globe);
   if (q.has('lon')) mw.view.yaw = -parseFloat(q.get('lon')) * Math.PI / 180;

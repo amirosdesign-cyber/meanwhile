@@ -1,18 +1,19 @@
 /* ------------------------------------------------------------------
    TIME ZONES — local time for any IANA zone on the *simulation date*
-   (so daylight-saving rules are applied as they were on 20 March 2026).
+   (so daylight-saving rules are those in force on the day of the visit).
 ------------------------------------------------------------------- */
 window.MW = window.MW || {};
 
 (function (MW) {
-  const SIM = [2026, 2, 20];                                  // y, month index, day — keep in sync with corpus.json
+  const _d = new Date();
+  const SIM = [_d.getUTCFullYear(), _d.getUTCMonth(), _d.getUTCDate()];   // today (UTC): offsets and daylight saving are those in force now
   const wrap24 = MW.Time.wrap24;
   const cache = {};
   const fmt = tz => cache[tz] || (cache[tz] = new Intl.DateTimeFormat('en-GB', {
     timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', second: '2-digit' }));
 
-  // UTC offset in hours at the given simulated UTC hour (0–24 of the simulation date)
+  // UTC offset in hours at the given UTC hour of today
   function offsetHours(tz, utcH) {
     const ms = Date.UTC(SIM[0], SIM[1], SIM[2]) + wrap24(utcH) * 3.6e6;
     const p = {};

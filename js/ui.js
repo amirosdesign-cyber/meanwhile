@@ -149,7 +149,7 @@ window.MW = window.MW || {};
       this.playBtns = [...document.querySelectorAll('.playctl')]; this.speeds = [...document.querySelectorAll('.speed')];
       this.playBtns.forEach(b => b.addEventListener('click', () => { this.toggle(); this.view.touch(); }));
       this.syncBtn = document.getElementById('sync');
-      this.syncBtn.addEventListener('click', () => this.clock.setClockTime(MW.Time.nowUTCHours()));
+      this.syncBtn.addEventListener('click', () => (MW.app && MW.app.explorer ? MW.app.explorer.syncNow() : this.clock.sync()));
       window.addEventListener('keydown', e => {
         const local = document.body.classList.contains('city-mode');
         if (e.code === 'Space') { e.preventDefault(); this.toggle(); }
@@ -194,7 +194,9 @@ window.MW = window.MW || {};
       // actual time — kept visibly separate from the simulated one
       const nowH = MW.Time.nowUTCHours();
       const [nh, nm] = MW.Time.fmtHM(nowH);
-      this.nowEl.textContent = `${nh}:${nm} UTC`;
+      const d = new Date(), pad = n => String(n).padStart(2, '0');
+      const txt = `${nh}:${nm} UTC · ${pad(d.getHours())}:${pad(d.getMinutes())} local`;
+      if (txt !== this.lastNow) { this.lastNow = txt; this.nowEl.textContent = txt; this.nowEl.title = (Intl.DateTimeFormat().resolvedOptions().timeZone || '') + ' (this browser)'; }
       document.body.classList.toggle('touched', this.view.interacted);
     }
   }

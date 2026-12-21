@@ -156,7 +156,7 @@ window.MW = window.MW || {};
       if (this.app.radio) this.app.radio.setCity(null);
       const resume = this.tour;                          // whatever state play is in carries back to the global view
       this.target = 0; this.tour = false; this.forced = null; this.pending = null; this.open = false;
-      clock.playing = resume; clock.ease = clock.cfg.scrubEase;
+      clock.playing = resume; if (resume) clock.live = false; clock.ease = clock.cfg.scrubEase;
       v.focus = null; v.holdIdle = false;                 // the camera stays exactly where the user left it
       document.body.classList.remove('city-mode');
       this.app.ui.setPhotos([], null);
@@ -220,7 +220,7 @@ window.MW = window.MW || {};
       this.forced = null; this.rec = null; this.lastKey = ''; this.instant = true;
       e.country.textContent = c.country; e.name.textContent = c.name;
       const list = this.corpus.sorted(c.id).map(r => {
-        r.utcHour = MW.Time.wrap24(Z().utcForLocal(c.tz, r.captureHour, 0));
+        r.utcHour = MW.Time.wrap24(Z().utcForLocal(c.tz, r.captureHour, this.app.clock.utc));
         return { rec: r, hour: r.utcHour, label: `${r.localCapture.time} · ${this.dateText(r)}` };
       });
       this.app.ui.setPhotos(list, rec => this.showPhoto(rec, false));
@@ -240,6 +240,8 @@ window.MW = window.MW || {};
       this.updateCity(true);
     }
     nextDwell() { const X = MW.CONFIG.explore; return X.dwellMin + Math.random() * (X.dwellMax - X.dwellMin); }
+    // SYNC: back to the real moment; inside a destination the walk stops and the photograph nearest the real local hour returns.
+    syncNow() { if (this.active) { this.tour = false; this.forced = null; } this.app.clock.sync(); }
     pause() { if (this.active) this.tour = false; else this.app.clock.playing = false; }
     nextPhoto(dir) {
       const list = this.corpus.sorted(this.city.id);

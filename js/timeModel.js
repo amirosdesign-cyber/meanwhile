@@ -51,15 +51,19 @@ window.MW = window.MW || {};
       this.target = startHours;
       this.playing = cfg.startPlaying;
       this.scrubbing = false;
+      this.live = false;                // true: the clock simply follows the real UTC time (1 s per second) until the visitor moves it
       this.ease = cfg.scrubEase;
     }
     update(dt) {
-      if (this.playing && !this.scrubbing) this.target += this.cfg.playSpeed * dt;
+      if (this.scrubbing) this.live = false;
+      if (this.live && !this.playing) this.target += dt / 3600;
+      else if (this.playing && !this.scrubbing) this.target += this.cfg.playSpeed * dt;
       this.hours += (this.target - this.hours) * (1 - Math.exp(-dt * this.ease));
     }
     get utc() { return wrap24(this.hours); }
     // Move the target to the given clock time via the shortest path around the 24 h circle.
     setClockTime(h, immediate) {
+      this.live = false;
       this.ease = this.cfg.scrubEase;
       const k = Math.round((this.target - h) / 24);
       this.target = h + 24 * k;
@@ -68,12 +72,15 @@ window.MW = window.MW || {};
     // Slow, visible glide to a clock time (the daylight edge sweeps across the globe).
     // forward=true always runs later in time; otherwise the shortest way round.
     glideTo(h, forward, ease) {
+      this.live = false;
       this.ease = ease;
       if (forward) { const d = (((h - this.target) % 24) + 24) % 24; this.target += d; }
       else { const k = Math.round((this.target - h) / 24); this.target = h + 24 * k; }
     }
-    nudge(dh) { this.target += dh; }
-    toggle() { this.playing = !this.playing; }
+    nudge(dh) { this.live = false; this.target += dh; }
+    toggle() { this.live = false; this.playing = !this.playing; }
+    // Return to the real current moment and follow it again.
+    sync() { this.setClockTime(MW.Time.nowUTCHours()); this.live = true; }
   }
 
   MW.Time = { wrap24, subsolarLongitude, sunDirection, lonLatToVec, toView, nowUTCHours, fmtHM, SimClock };
